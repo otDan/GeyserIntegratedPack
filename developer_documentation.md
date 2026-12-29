@@ -74,18 +74,20 @@ v.head_scale = q.is_item_name_any('slot.armor.head', 0, 'minecraft:skull', 'mine
 
 ### Display entities
 
-Java Edition's `minecraft:item_display` and `minecraft:block_display` entities are rendered on Bedrock Edition via the custom `geyser:display` client entity (`entity/display.entity.json`). The displayed item or block is equipped to the `rightitem` bone via `MobEquipmentPacket`, and the bone hierarchy in `models/entity/display.geo.json` mirrors Java's display transform pipeline:
+Java Edition's `minecraft:item_display` and `minecraft:block_display` entities are rendered on Bedrock Edition via the custom `geyser:display` client entity (`entity/display.entity.json`). The displayed item or block is equipped to the `rightitem` bone via `MobEquipmentPacket`, and the 10-bone hierarchy in `models/entity/display.geo.json` mirrors Java's display transform pipeline:
 
-`root` → `billboard_y` → `billboard_x` → `translate` → `left_rot` → `scale` → `right_rot` → `post_trans` → `neut_scale` → `neut_rot` → `neut_trans` → `rightitem`
+`root` → `billboard_y` → `billboard_x` → `translate` → `left_rot` → `scale` → `right_rot` → `post_trans` → `rightitem`
+
+`billboard_y` shifts the transform chain down by `0.125` pixels to compensate for Bedrock's entity model elevation and subtracts `q.body_y_rotation` so mounted displays do not inherit their mount's yaw. `animation.geyser.display.hand` uses `anim_time_update` keyed by `v.g_pose` (`0..12`) to neutralize Bedrock's implicit `rightitem` grip transforms (flat items, handheld tools, blocks, arrows, player heads/skulls, pointed dripstone/sulfur spikes, decorated pots, crossbows, shields, tridents, spears, banners, and identity attachables). `should_update_bones_and_effects_offscreen` keeps normal displays cheaply frustum-culled while allowing far-translated or oversized displays (`|t| + |s| > 16`) to keep rendering offscreen.
 
 Geyser registers 20 entity properties on `geyser:display` (leaving 12 free slots under Bedrock's 32-property limit):
 
 - **Packed flags & durations (19 bits each, staying below Bedrock's recommended `±1,000,000` integer property limit and within exact Molang float precision):**
-  - `geyser:flags` (19-bit int, `0..524287`): `billboard` (bits 0–1: `0` = fixed, `1` = vertical, `2` = horizontal, `3` = center), `item_pose` (bits 2–4: `0` = block, `1` = flat item, `2` = handheld tool, `3` = 3D attachable), and `interp_seq` (bits 5–18, wraps mod 16384).
+  - `geyser:flags` (19-bit int, `0..524287`): `billboard` (bits 0–1: `0` = fixed, `1` = vertical, `2` = horizontal, `3` = center), `item_pose` (bits 2–5: `0..12` hand-neutralizer keyframe index), and `interp_seq` (bits 6–18, wraps mod 8192).
   - `geyser:durations` (19-bit int, `0..524287`): transformation interpolation duration in ticks (bits 0–11, `0..4095`) and position/rotation interpolation duration in ticks (bits 12–18, `0..127`).
   - `geyser:interp_delay` (float): transformation interpolation start delay in seconds (negative for mid-flight elapsed offsets).
 - **Orientation:** `geyser:yaw`, `geyser:pitch`.
-- **Base + folded context transformation:** `geyser:tx`/`ty`/`tz`, `geyser:sx`/`sy`/`sz` (scaled by the uniform context scale), `geyser:lqx`/`lqy`/`lqz`, `geyser:rqx`/`rqy`/`rqz` (right rotation composed with context rotation), and `geyser:ctx_tx`/`ctx_ty`/`ctx_tz` (post-rotation context offset). Both quaternions are canonicalized to the `w >= 0` hemisphere on the server so `pre_animation` reconstructs `w = sqrt(max(0, 1 - x² - y² - z²))`, performs shortest-arc SLERP, and decomposes the result into Bedrock entity-space ZYX Euler angles.
+- **Base + folded context transformation:** `geyser:tx`/`ty`/`tz`, `geyser:sx`/`sy`/`sz` (scaled by the uniform context scale), `geyser:lqx`/`lqy`/`lqz`, `geyser:rqx`/`rqy`/`rqz` (right rotation composed with context rotation), and `geyser:ctx_tx`/`ctx_ty`/`ctx_tz` (post-rotation context offset). Both quaternions are canonicalized to the `w >= 0` hemisphere on the server so `pre_animation` reconstructs `w = sqrt(max(0, 1 - x² - y² - z²))`, performs shortest-arc SLERP, and decomposes the result into Bedrock entity-space ZYX Euler angles inside gated Molang compound blocks (skipped on static frames).
 
 #### Ground shadows
 

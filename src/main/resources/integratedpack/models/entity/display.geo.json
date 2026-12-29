@@ -51,23 +51,8 @@
           "pivot": [0, 0, 0]
         },
         {
-          "name": "neut_scale",
-          "parent": "post_trans",
-          "pivot": [0, 0, 0]
-        },
-        {
-          "name": "neut_rot",
-          "parent": "neut_scale",
-          "pivot": [0, 0, 0]
-        },
-        {
-          "name": "neut_trans",
-          "parent": "neut_rot",
-          "pivot": [0, 0, 0]
-        },
-        {
           "name": "rightitem",
-          "parent": "neut_trans",
+          "parent": "post_trans",
           "pivot": [0, 0, 0]
         },
         {
