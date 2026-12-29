@@ -80,9 +80,9 @@ Java Edition's `minecraft:item_display` and `minecraft:block_display` entities a
 
 Geyser registers 20 entity properties on `geyser:display` (leaving 12 free slots under Bedrock's 32-property limit):
 
-- **Packed flags & durations (≤ 24 bits each for exact Molang float decoding):**
-  - `geyser:flags` (21-bit int): `billboard` (bits 0–1: `0` = fixed, `1` = vertical, `2` = horizontal, `3` = center), `item_pose` (bits 2–4: `0` = block, `1` = flat item, `2` = handheld tool, `3` = 3D attachable), and `interp_seq` (bits 5–20, wraps mod 65536).
-  - `geyser:durations` (24-bit int): transformation interpolation duration in ticks (bits 0–11, `0..4095`) and position/rotation interpolation duration in ticks (bits 12–23, `0..4095`).
+- **Packed flags & durations (19 bits each, staying below Bedrock's recommended `±1,000,000` integer property limit and within exact Molang float precision):**
+  - `geyser:flags` (19-bit int, `0..524287`): `billboard` (bits 0–1: `0` = fixed, `1` = vertical, `2` = horizontal, `3` = center), `item_pose` (bits 2–4: `0` = block, `1` = flat item, `2` = handheld tool, `3` = 3D attachable), and `interp_seq` (bits 5–18, wraps mod 16384).
+  - `geyser:durations` (19-bit int, `0..524287`): transformation interpolation duration in ticks (bits 0–11, `0..4095`) and position/rotation interpolation duration in ticks (bits 12–18, `0..127`).
   - `geyser:interp_delay` (float): transformation interpolation start delay in seconds (negative for mid-flight elapsed offsets).
 - **Orientation:** `geyser:yaw`, `geyser:pitch`.
 - **Base + folded context transformation:** `geyser:tx`/`ty`/`tz`, `geyser:sx`/`sy`/`sz` (scaled by the uniform context scale), `geyser:lqx`/`lqy`/`lqz`, `geyser:rqx`/`rqy`/`rqz` (right rotation composed with context rotation), and `geyser:ctx_tx`/`ctx_ty`/`ctx_tz` (post-rotation context offset). Both quaternions are canonicalized to the `w >= 0` hemisphere on the server so `pre_animation` reconstructs `w = sqrt(max(0, 1 - x² - y² - z²))`, performs shortest-arc SLERP, and decomposes the result into Bedrock entity-space ZYX Euler angles.
