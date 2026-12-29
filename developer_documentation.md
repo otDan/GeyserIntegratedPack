@@ -76,14 +76,16 @@ v.head_scale = q.is_item_name_any('slot.armor.head', 0, 'minecraft:skull', 'mine
 
 Java Edition's `minecraft:item_display` and `minecraft:block_display` entities are rendered on Bedrock Edition via the custom `geyser:display` client entity (`entity/display.entity.json`). The displayed item or block is equipped to the `rightitem` bone via `MobEquipmentPacket`, and the bone hierarchy in `models/entity/display.geo.json` mirrors Java's display transform pipeline:
 
-`root` → `billboard_y` → `billboard_x` → `translate` → `left_rot` → `scale` → `right_rot` → `post_trans` → `post_rot` → `post_scale` → `neut_scale` → `neut_rot` → `neut_trans` → `rightitem`
+`root` → `billboard_y` → `billboard_x` → `translate` → `left_rot` → `scale` → `right_rot` → `post_trans` → `neut_scale` → `neut_rot` → `neut_trans` → `rightitem`
 
-Geyser registers 31 entity properties on `geyser:display` (staying within Bedrock's 32-property limit):
+Geyser registers 20 entity properties on `geyser:display` (leaving 12 free slots under Bedrock's 32-property limit):
 
-- **Billboard & orientation:** `geyser:billboard` (`0` = fixed, `1` = vertical, `2` = horizontal, `3` = center), `geyser:yaw`, `geyser:pitch`, `geyser:pos_rot_dur`.
-- **Base transformation:** `geyser:tx`/`ty`/`tz`, `geyser:lqx`/`lqy`/`lqz`/`lqw`, `geyser:sx`/`sy`/`sz`, `geyser:rqx`/`rqy`/`rqz`/`rqw`.
-- **Client-side interpolation:** `geyser:interp_dur`, `geyser:interp_delay`, `geyser:interp_seq`. Each frame, `pre_animation` linearly interpolates translation and scale, performs shortest-arc quaternion SLERP on left and right rotations, and decomposes the resulting unit quaternions to Bedrock entity-space ZYX Euler angles.
-- **Item context & grip neutralization:** `geyser:ctx_tx`/`ty`/`tz`, `geyser:ctx_rx`/`ry`/`rz`, `geyser:ctx_sx`/`sy`/`sz`, and `geyser:item_pose` (`0` = block, `1` = flat item, `2` = handheld tool, `3` = 3D attachable), which cancels Bedrock's implicit `rightitem` third-person grip transform.
+- **Packed flags & durations (≤ 24 bits each for exact Molang float decoding):**
+  - `geyser:flags` (21-bit int): `billboard` (bits 0–1: `0` = fixed, `1` = vertical, `2` = horizontal, `3` = center), `item_pose` (bits 2–4: `0` = block, `1` = flat item, `2` = handheld tool, `3` = 3D attachable), and `interp_seq` (bits 5–20, wraps mod 65536).
+  - `geyser:durations` (24-bit int): transformation interpolation duration in ticks (bits 0–11, `0..4095`) and position/rotation interpolation duration in ticks (bits 12–23, `0..4095`).
+  - `geyser:interp_delay` (float): transformation interpolation start delay in seconds (negative for mid-flight elapsed offsets).
+- **Orientation:** `geyser:yaw`, `geyser:pitch`.
+- **Base + folded context transformation:** `geyser:tx`/`ty`/`tz`, `geyser:sx`/`sy`/`sz` (scaled by the uniform context scale), `geyser:lqx`/`lqy`/`lqz`, `geyser:rqx`/`rqy`/`rqz` (right rotation composed with context rotation), and `geyser:ctx_tx`/`ctx_ty`/`ctx_tz` (post-rotation context offset). Both quaternions are canonicalized to the `w >= 0` hemisphere on the server so `pre_animation` reconstructs `w = sqrt(max(0, 1 - x² - y² - z²))`, performs shortest-arc SLERP, and decomposes the result into Bedrock entity-space ZYX Euler angles.
 
 #### Ground shadows
 
