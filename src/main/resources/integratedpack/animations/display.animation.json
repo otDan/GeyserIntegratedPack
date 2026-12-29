@@ -1,0 +1,106 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.geyser.display.transform": {
+      "loop": true,
+      "bones": {
+        "billboard_y": {
+          "rotation": [
+            "0.0",
+            "(q.property('geyser:billboard') == 1 || q.property('geyser:billboard') == 3) ? (q.camera_rotation(1) - 180.0) : v.g_yaw",
+            "0.0"
+          ]
+        },
+        "billboard_x": {
+          "rotation": [
+            "(q.property('geyser:billboard') == 2 || q.property('geyser:billboard') == 3) ? -q.camera_rotation(0) : v.g_pit",
+            "0.0",
+            "0.0"
+          ]
+        },
+        "translate": {
+          "position": [
+            "v.g_tx * 16.0",
+            "v.g_ty * 16.0",
+            "-v.g_tz * 16.0"
+          ]
+        },
+        "left_rot": {
+          "rotation": [
+            "v.g_lrx",
+            "v.g_lry",
+            "v.g_lrz"
+          ]
+        },
+        "scale": {
+          "scale": [
+            "v.g_sx",
+            "v.g_sy",
+            "v.g_sz"
+          ]
+        },
+        "right_rot": {
+          "rotation": [
+            "v.g_rrx",
+            "v.g_rry",
+            "v.g_rrz"
+          ]
+        },
+        "post_trans": {
+          "position": [
+            "q.property('geyser:ctx_tx') * 16.0",
+            "q.property('geyser:ctx_ty') * 16.0",
+            "-q.property('geyser:ctx_tz') * 16.0"
+          ]
+        },
+        "post_rot": {
+          "rotation": [
+            "q.property('geyser:ctx_rx')",
+            "q.property('geyser:ctx_ry')",
+            "q.property('geyser:ctx_rz')"
+          ]
+        },
+        "post_scale": {
+          "scale": [
+            "q.property('geyser:ctx_sx')",
+            "q.property('geyser:ctx_sy')",
+            "q.property('geyser:ctx_sz')"
+          ]
+        },
+        "neut_scale": {
+          "scale": [
+            "(q.property('geyser:item_pose') == 0) ? 2.6666667 : ((q.property('geyser:item_pose') == 1) ? 1.8181818 : ((q.property('geyser:item_pose') == 2) ? 1.0666667 : 1.0))",
+            "(q.property('geyser:item_pose') == 0) ? 2.6666667 : ((q.property('geyser:item_pose') == 1) ? 1.8181818 : ((q.property('geyser:item_pose') == 2) ? 1.0666667 : 1.0))",
+            "(q.property('geyser:item_pose') == 0) ? 2.6666667 : ((q.property('geyser:item_pose') == 1) ? 1.8181818 : ((q.property('geyser:item_pose') == 2) ? 1.0666667 : 1.0))"
+          ]
+        },
+        "neut_rot": {
+          "rotation": [
+            "(q.property('geyser:item_pose') == 0) ? 160.0 : ((q.property('geyser:item_pose') == 1) ? 90.0 : ((q.property('geyser:item_pose') == 2) ? 80.0 : 0.0))",
+            "(q.property('geyser:item_pose') == 0) ? -45.0 : ((q.property('geyser:item_pose') == 1) ? 0.0 : ((q.property('geyser:item_pose') == 2) ? 85.0 : 0.0))",
+            "(q.property('geyser:item_pose') == 0) ? 180.0 : ((q.property('geyser:item_pose') == 1) ? 180.0 : ((q.property('geyser:item_pose') == 2) ? -155.0 : 0.0))"
+          ]
+        },
+        "neut_trans": {
+          "position": [
+            "(q.property('geyser:item_pose') == 0) ? 0.0 : ((q.property('geyser:item_pose') == 1) ? 0.0 : ((q.property('geyser:item_pose') == 2) ? -0.19031541 : 0.0))",
+            "(q.property('geyser:item_pose') == 0) ? 3.0 : ((q.property('geyser:item_pose') == 1) ? -1.0 : ((q.property('geyser:item_pose') == 2) ? 0.8391273 : 0.0))",
+            "(q.property('geyser:item_pose') == 0) ? 5.0 : ((q.property('geyser:item_pose') == 1) ? 3.0 : ((q.property('geyser:item_pose') == 2) ? 6.1903543 : 0.0))"
+          ]
+        },
+        "shadow": {
+          "position": [
+            "0.0",
+            "v.g_sh_y",
+            "0.0"
+          ],
+          "scale": [
+            "v.g_sh_r",
+            "1.0",
+            "v.g_sh_r"
+          ]
+        }
+      }
+    }
+  }
+}

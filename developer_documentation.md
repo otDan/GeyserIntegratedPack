@@ -3,6 +3,7 @@
    * [Armor stands](#Armor-stands)
       * [Part visibility and rotation encoding](#Part-visibility-and-rotation-encoding)
       * [Geometry and attachables](#Geometry-and-attachables)
+   * [Display entities](#Display-entities)
    * [Illusioners](#Illusioners)
    * [Killer bunnies](#Killer-bunnies)
    * [Offhand Animation](#Offhand-animation)
@@ -70,6 +71,23 @@ Geyser scales down small armor stands to 0.5. However, this has the unintended s
 ```c
 v.head_scale = q.is_item_name_any('slot.armor.head', 0, 'minecraft:skull', 'minecraft:carved_pumpkin') ? 0.6992 : 1.3984;
 ```
+
+### Display entities
+
+Java Edition's `minecraft:item_display` and `minecraft:block_display` entities are rendered on Bedrock Edition via the custom `geyser:display` client entity (`entity/display.entity.json`). The displayed item or block is equipped to the `rightitem` bone via `MobEquipmentPacket`, and the bone hierarchy in `models/entity/display.geo.json` mirrors Java's display transform pipeline:
+
+`root` → `billboard_y` → `billboard_x` → `translate` → `left_rot` → `scale` → `right_rot` → `post_trans` → `post_rot` → `post_scale` → `neut_scale` → `neut_rot` → `neut_trans` → `rightitem`
+
+Geyser registers 31 entity properties on `geyser:display` (staying within Bedrock's 32-property limit):
+
+- **Billboard & orientation:** `geyser:billboard` (`0` = fixed, `1` = vertical, `2` = horizontal, `3` = center), `geyser:yaw`, `geyser:pitch`, `geyser:pos_rot_dur`.
+- **Base transformation:** `geyser:tx`/`ty`/`tz`, `geyser:lqx`/`lqy`/`lqz`/`lqw`, `geyser:sx`/`sy`/`sz`, `geyser:rqx`/`rqy`/`rqz`/`rqw`.
+- **Client-side interpolation:** `geyser:interp_dur`, `geyser:interp_delay`, `geyser:interp_seq`. Each frame, `pre_animation` linearly interpolates translation and scale, performs shortest-arc quaternion SLERP on left and right rotations, and decomposes the resulting unit quaternions to Bedrock entity-space ZYX Euler angles.
+- **Item context & grip neutralization:** `geyser:ctx_tx`/`ty`/`tz`, `geyser:ctx_rx`/`ry`/`rz`, `geyser:ctx_sx`/`sy`/`sz`, and `geyser:item_pose` (`0` = block, `1` = flat item, `2` = handheld tool, `3` = 3D attachable), which cancels Bedrock's implicit `rightitem` third-person grip transform.
+
+#### Ground shadows
+
+A separate `shadow` bone attached to `root` renders Java's `shadow_radius` and `shadow_strength` as an upward-facing quad on the supporting block surface. Because Bedrock's `entity_alphablend` material ignores `render_controllers` color alpha, [DisplayShadowRenderer.java](src/main/java/org/geysermc/integratedpack/renderers/DisplayShadowRenderer.java) generates 16 alpha-tiered circular disc textures (`textures/geyser/entity/display/shadow_0.png` through `shadow_15.png`). Geyser packs radius and opacity into `q.variant` (`(radiusQ << 8) | alphaQ`, where `0` hides the shadow) and vertical ground offset into `q.mark_variant` (`round((offset + 32) * 512)`).
 
 ### Illusioners
 

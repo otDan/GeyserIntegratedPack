@@ -1,0 +1,49 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.geyser_display": {
+      "arrays": {
+        "textures": {
+          "Array.shadows": [
+            "Texture.shadow_0",
+            "Texture.shadow_1",
+            "Texture.shadow_2",
+            "Texture.shadow_3",
+            "Texture.shadow_4",
+            "Texture.shadow_5",
+            "Texture.shadow_6",
+            "Texture.shadow_7",
+            "Texture.shadow_8",
+            "Texture.shadow_9",
+            "Texture.shadow_10",
+            "Texture.shadow_11",
+            "Texture.shadow_12",
+            "Texture.shadow_13",
+            "Texture.shadow_14",
+            "Texture.shadow_15"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.shadows[v.g_sh_idx]"
+      ],
+      "part_visibility": [
+        {
+          "shadow": "q.variant > 0"
+        }
+      ],
+      "overlay_color": {
+        "r": "this",
+        "g": "this",
+        "b": "this",
+        "a": "0.0"
+      }
+    }
+  }
+}
